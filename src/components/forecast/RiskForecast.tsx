@@ -1,3 +1,4 @@
+import { EmptyState } from "@/components/ui/empty-state";
 import { useState, useEffect, useCallback, useMemo, memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -80,11 +81,26 @@ const RiskForecastComponent: React.FC = () => {
     }
   };
 
+  const [needsLocation, setNeedsLocation] = useState(false);
+
   const fetchForecast = useCallback(async () => {
     if (!user || !session) return;
 
     setIsLoading(true);
     try {
+      // Skip the request entirely until the user has saved a location
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('location_lat, location_lng')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (profile?.location_lat == null || profile?.location_lng == null) {
+        setNeedsLocation(true);
+        setForecasts([]);
+        return;
+      }
+      setNeedsLocation(false);
+
       const { data, error } = await supabase.functions.invoke('predict-migraine-risk', {
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
@@ -175,6 +191,14 @@ const RiskForecastComponent: React.FC = () => {
               <Skeleton key={i} className="h-20 rounded-lg" />
             ))}
           </div>
+        ) : needsLocation ? (
+          <EmptyState
+            icon={MapPin}
+            title="Location required"
+            description="Add your location in Settings to calculate a forecast from real local weather."
+            actionLabel="Open Settings"
+            actionHref="/settings"
+          />
         ) : (
           <div className="space-y-3">
             {forecasts.map((forecast, index) => {
