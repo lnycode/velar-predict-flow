@@ -1,4 +1,6 @@
 import { Helmet } from "react-helmet-async";
+import { EmptyState } from "@/components/ui/empty-state";
+import { CloudOff } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -139,10 +141,10 @@ export default function ForecastPage() {
 
         // Use prediction weather data if available, otherwise use current weather with variation
         let forecastWeatherData = {
-          temperature: weatherData?.temperature || 18 + Math.random() * 10,
-          humidity: weatherData?.humidity || 60 + Math.random() * 30,
-          pressure: weatherData?.pressure || 1010 + (Math.random() - 0.5) * 20,
-          windSpeed: weatherData?.windSpeed || 10 + Math.random() * 15,
+          temperature: weatherData?.temperature ?? NaN,
+          humidity: weatherData?.humidity ?? NaN,
+          pressure: weatherData?.pressure ?? NaN,
+          windSpeed: weatherData?.windSpeed ?? NaN,
           weatherType: weatherData?.conditions || 'Cloudy'
         };
 
@@ -157,10 +159,8 @@ export default function ForecastPage() {
           };
         }
 
-        // Add day variation
-        forecastWeatherData.temperature += (Math.random() - 0.5) * 4 * i;
-        forecastWeatherData.pressure += (Math.random() - 0.5) * 6 * i;
-        forecastWeatherData.humidity = Math.max(30, Math.min(95, forecastWeatherData.humidity + (Math.random() - 0.5) * 10));
+        if (Number.isNaN(forecastWeatherData.pressure)) continue; // no real data for this day
+
 
         const riskLevel = prediction?.risk_level || calculateRiskLevel(forecastWeatherData, userSensitivity);
         const triggers = getTriggers(forecastWeatherData);
@@ -220,6 +220,28 @@ export default function ForecastPage() {
   }
 
   const todayForecast = forecastData[0];
+
+  if (!todayForecast) {
+    return (
+      <div className="space-y-6 animate-fade-in-up">
+        <Helmet>
+          <title>Forecast — Velar</title>
+          <meta name="description" content="7-day weather-aware migraine risk forecast with daily recommendations and alert settings." />
+          <link rel="canonical" href="https://velarv1.lovable.app/forecast" />
+        </Helmet>
+        <h1 className="text-2xl font-bold text-foreground">Risk Estimation & Weather</h1>
+        <div className="velar-card">
+          <EmptyState
+            icon={CloudOff}
+            title="No weather data available"
+            description="Set your location in Settings so the forecast can use real conditions for where you are. No estimated values are shown in the meantime."
+            actionLabel="Open Settings"
+            actionHref="/settings"
+          />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-in-up">

@@ -24,6 +24,7 @@ const AuthPage = lazy(() => import("./pages/AuthPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const ImportPage = lazy(() => import("./pages/ImportPage"));
 const SharedReportPage = lazy(() => import("./pages/SharedReportPage"));
+const SosPage = lazy(() => import("./pages/SosPage"));
 
 const queryClient = new QueryClient();
 
@@ -58,6 +59,7 @@ const App = () => (
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/auth" element={<PageErrorBoundary><AuthPage /></PageErrorBoundary>} />
+                <Route path="/sos" element={<PageErrorBoundary><SosPage /></PageErrorBoundary>} />
                 <Route path="/share/:token" element={<PageErrorBoundary><SharedReportPage /></PageErrorBoundary>} />
                 <Route path="*" element={<ChromeRoutes />} />
               </Routes>

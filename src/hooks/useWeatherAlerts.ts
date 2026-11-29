@@ -220,20 +220,9 @@ export function useWeatherAlerts(): UseWeatherAlertsReturn {
           timestamp: new Date(),
         };
       } else {
-        // Fallback mock data for demo
-        console.warn('Weather fetch failed, using fallback data:', weatherError);
-        weather = {
-          temperature: 18 + Math.random() * 10,
-          humidity: 60 + Math.random() * 30,
-          pressure: 1005 + Math.random() * 20 - 10,
-          pressureChange: previousPressureRef.current 
-            ? (1005 + Math.random() * 20 - 10) - previousPressureRef.current 
-            : Math.random() * 8 - 4,
-          conditions: ['Clear', 'Clouds', 'Rain', 'Thunderstorm'][Math.floor(Math.random() * 4)],
-          uvIndex: Math.floor(Math.random() * 11),
-          windSpeed: Math.floor(Math.random() * 50),
-          timestamp: new Date(),
-        };
+        // No real weather available: never substitute invented values
+        console.warn('Weather fetch failed:', weatherError);
+        return;
       }
 
       setWeatherData(weather);

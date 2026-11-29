@@ -20,10 +20,9 @@ import {
   Calendar, Activity, TrendingUp, Brain, 
   ArrowRight, Clock, AlertTriangle 
 } from 'lucide-react';
-import { VoiceCommandPanel } from "@/components/unique/VoiceCommandPanel";
-import { BiometricIntegration } from "@/components/unique/BiometricIntegration";
-import { SocialResearchHub } from "@/components/unique/SocialResearchHub";
 import { StreakCard } from "@/components/dashboard/StreakCard";
+import { SosLaunchCard } from "@/components/sos/SosLaunchCard";
+import { VulnerabilityProfileCard } from "@/components/dashboard/VulnerabilityProfileCard";
 
 
 export default function Dashboard() {
@@ -103,7 +102,7 @@ export default function Dashboard() {
         totalEntries: totalEntries || 0,
         recentEpisodes: recentCount || 0,
         avgIntensity: Math.round(avgIntensity * 10) / 10,
-        currentRisk: prediction?.risk_level || 5,
+        currentRisk: prediction?.risk_level ?? 0,
         lastPrediction: prediction,
         recentActivity: recentActivity.slice(0, 5)
       });
@@ -306,11 +305,9 @@ export default function Dashboard() {
       </div>
 
 
-      {/* Premium Features Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <VoiceCommandPanel />
-        <BiometricIntegration />
-        <SocialResearchHub />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <SosLaunchCard />
+        <VulnerabilityProfileCard />
       </div>
 
       {/* Recent Activity */}
